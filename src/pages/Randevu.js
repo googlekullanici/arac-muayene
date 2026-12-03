@@ -8,6 +8,14 @@ import { addRandevu } from "../randevular";
 
 const KIRMIZI = "#e04444";
 
+// Bilgilendirme yazıları - statik (artık admin panelden gelmiyor)
+const BILGI_YAZILARI = [
+  "Ücretsiz randevunuzu online olarak hızlıca oluşturabilirsiniz.",
+  "Randevu işlemleri tamamen ücretsizdir; resmi kanallar dışında ödeme yapmayınız.",
+  "Muayene öncesi ruhsat ve zorunlu trafik sigortanızı yanınızda bulundurunuz.",
+  "Randevu saatinizden en az 15 dakika önce istasyonda hazır bulununuz.",
+];
+
 // --- Statik takvim/uygunluk verisi (ileride dinamik yapılacak) ---
 const YIL = 2026;
 const AY = 11;                 // Aralık (0 = Ocak)
@@ -31,6 +39,7 @@ export default function Randevu() {
   const [sent, setSent] = useState(false);
   const [asama, setAsama] = useState(0); // 0: ilk hal (kırmızı), 1: onay bekliyor (yeşil)
   const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [pencere, setPencere] = useState(false); // tarihe tıklayınca açılan bilgi penceresi
   const [gun, setGun] = useState(null);
   const [saat, setSaat] = useState(null);
   const [form, setForm] = useState({
@@ -54,7 +63,7 @@ export default function Randevu() {
 
   const secGun = (d) => {
     if (!ACIK_GUNLER.includes(d)) return;
-    setGun(d); setSaat(null); setAsama(0);
+    setGun(d); setSaat(null); setAsama(0); setPencere(true);
   };
 
   const saatler = gun ? (MUSAIT_SAAT[gun] || []) : [];
@@ -96,11 +105,8 @@ export default function Randevu() {
         <div>
           <div style={{ background: CREAM, borderRadius: 14, padding: 26, marginBottom: 18, border: `2px solid ${kenar}`, transition: "border-color 0.2s" }}>
             <h3 style={{ color: BLUE, fontSize: 18, fontWeight: 800, margin: "0 0 14px" }}>Bilgilendirme</h3>
-            {[st.yazi1, st.yazi2, st.yazi3, st.yazi4].map((y, i) => (
-              <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: i < 3 ? 16 : 0 }}>
-                <span style={{ color: GOLD, fontSize: 20, lineHeight: 1 }}>{["①", "②", "③", "④"][i]}</span>
-                <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "#33465a" }}>{y}</p>
-              </div>
+            {BILGI_YAZILARI.map((y, i) => (
+              <p key={i} style={{ margin: i < BILGI_YAZILARI.length - 1 ? "0 0 12px" : 0, fontSize: 14.5, lineHeight: 1.6, color: "#33465a" }}>{y}</p>
             ))}
           </div>
           <a href={`https://wa.me/${(st.whatsapp || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Merhaba, araç muayene randevusu hakkında bilgi almak istiyorum.")}`}
@@ -189,6 +195,19 @@ export default function Randevu() {
                   })}
                 </div>
               </div>
+
+              {/* Tarihe tıklayınca açılan bilgi penceresi (admin yazıları) */}
+              {pencere && (
+                <div onClick={() => setPencere(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 4000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+                  <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 14, padding: "24px 26px", maxWidth: 440, width: "100%", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
+                    <h3 style={{ color: BLUE, fontSize: 18, fontWeight: 800, margin: "0 0 14px" }}>Bilgilendirme</h3>
+                    {[st.yazi1, st.yazi2, st.yazi3, st.yazi4].filter(Boolean).map((y, i, arr) => (
+                      <p key={i} style={{ margin: i < arr.length - 1 ? "0 0 12px" : 0, fontSize: 14.5, lineHeight: 1.6, color: "#33465a" }}>{y}</p>
+                    ))}
+                    <button type="button" onClick={() => setPencere(false)} style={{ marginTop: 18, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "12px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>Tamam</button>
+                  </div>
+                </div>
+              )}
 
               {/* Saatler */}
               <label style={{ ...lbl, marginTop: 16 }}>Saat {gun ? `(${gun} ${AY_ADI})` : ""}</label>
