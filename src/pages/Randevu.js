@@ -30,6 +30,7 @@ export default function Randevu() {
 
   const [sent, setSent] = useState(false);
   const [asama, setAsama] = useState(0); // 0: ilk hal (kırmızı), 1: onay bekliyor (yeşil)
+  const [kaydediliyor, setKaydediliyor] = useState(false);
   const [gun, setGun] = useState(null);
   const [saat, setSaat] = useState(null);
   const [form, setForm] = useState({
@@ -69,15 +70,17 @@ export default function Randevu() {
       return;
     }
     // 2. tıklama: randevuyu oluştur  (--> bu kısmı sen ayarlayacaksın)
+    setKaydediliyor(true);
     await addRandevu({
       ad: form.ad, tel: form.tel, plaka: form.plaka, ruhsat: form.ruhsat,
       sehir: form.sehir, tarih: `${gun} ${AY_ADI}`, saat,
     });
+    setKaydediliyor(false);
     setSent(true);
   };
 
   const sifirla = () => {
-    setSent(false); setAsama(0); setGun(null); setSaat(null);
+    setSent(false); setAsama(0); setGun(null); setSaat(null); setKaydediliyor(false);
     setForm({ ad: "", tel: "", plaka: "", ruhsat: "", sehir: "" });
   };
 
@@ -219,9 +222,14 @@ export default function Randevu() {
                 </div>
               )}
 
-              <button type="submit" style={{ marginTop: 16, width: "100%", background: asama === 1 ? GREEN : BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: "pointer", transition: "background 0.2s" }}>
-                {asama === 1 ? "Onayla ve Oluştur" : "Randevu Oluştur"}
+              <button type="submit" disabled={kaydediliyor} style={{ marginTop: 16, width: "100%", background: kaydediliyor ? "#9bb4d1" : asama === 1 ? GREEN : BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: kaydediliyor ? "wait" : "pointer", transition: "background 0.2s" }}>
+                {kaydediliyor ? "Oluşturuluyor..." : asama === 1 ? "Onayla ve Oluştur" : "Randevu Oluştur"}
               </button>
+              {kaydediliyor && (
+                <div style={{ marginTop: 10, fontSize: 13, color: "#8a97a5", textAlign: "center" }}>
+                  Bu işlem birkaç saniye sürebilir.
+                </div>
+              )}
             </form>
           )}
         </div>
