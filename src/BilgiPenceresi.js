@@ -4,7 +4,11 @@ import { BLUE } from "./theme";
 const LOGO_SRC = (process.env.PUBLIC_URL || "") + "/logo.png";
 
 // Pencere başlığı - istediğin gibi değiştirebilirsin:
-const PENCERE_BASLIK = "Bilgi Penceresi";
+const PENCERE_BASLIK = "https://dijital.gib.gov.tr";
+
+// Logo rozeti çapı (px). Büyütmek/küçültmek için bunu değiştir; dışarı taşma otomatik ayarlanır.
+const LOGO_BOYUT = 160;
+const LOGO_TASMA = Math.round(LOGO_BOYUT * 0.55); // pencerenin dışına taşma miktarı
 
 // "Randevu Oluştur"a basınca ekranın ortasında açılan bilgi penceresi.
 // Sol üst köşede yarısı dışarı taşan logo rozeti, başlık çubuğu, girilen plaka,
@@ -23,13 +27,13 @@ export default function BilgiPenceresi({ acik, yazilar, onKapat, whatsapp, plaka
 
         {/* Sol üst köşe logo rozeti (yarısı dışarıda) */}
         <div data-logo-badge
-          style={{ position: "absolute", top: -26, left: -26, width: 60, height: 60, borderRadius: "50%", background: "#fff", border: `2px solid ${BLUE}`, boxShadow: "0 4px 12px rgba(0,0,0,0.15)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", zIndex: 2 }}>
-          <img src={LOGO_SRC} alt="logo" style={{ width: 44, height: 44, objectFit: "contain" }}
+          style={{ position: "absolute", top: -LOGO_TASMA, left: -LOGO_TASMA, width: LOGO_BOYUT, height: LOGO_BOYUT, borderRadius: "50%", background: "#fff", border: `2px solid ${BLUE}`, boxShadow: "0 6px 18px rgba(0,0,0,0.18)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", zIndex: 2 }}>
+          <img src={LOGO_SRC} alt="logo" style={{ width: Math.round(LOGO_BOYUT * 0.72), height: Math.round(LOGO_BOYUT * 0.72), objectFit: "contain" }}
             onError={(e) => { const b = e.currentTarget.parentElement; if (b) b.style.display = "none"; }} />
         </div>
 
         {/* Başlık çubuğu */}
-        <div style={{ display: "flex", alignItems: "center", padding: "12px 16px 12px 44px", borderBottom: "1px solid #e8edf3", background: "#f7f9fc", borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", padding: "12px 16px", paddingLeft: Math.max(16, LOGO_BOYUT - LOGO_TASMA + 14), borderBottom: "1px solid #e8edf3", background: "#f7f9fc", borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
           <span style={{ fontWeight: 800, color: BLUE, fontSize: 16 }}>{PENCERE_BASLIK}</span>
           <button type="button" onClick={onKapat} aria-label="Kapat"
             style={{ marginLeft: "auto", background: "none", border: "none", fontSize: 26, lineHeight: 1, color: "#9aa6b2", cursor: "pointer" }}>
