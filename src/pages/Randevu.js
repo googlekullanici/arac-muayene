@@ -11,9 +11,9 @@ const KIRMIZI = "#e04444";
 // Sol taraftaki bilgilendirme - statik (admin'den gelmiyor)
 const BILGI_YAZILARI = [
   "Ücretsiz randevunuzu online olarak hızlıca oluşturabilirsiniz.",
-  "Randevu işlemleri tamamen ücretsizdir; resmi kanallar dışında ödeme yapmayınız.",
   "Muayene öncesi ruhsat ve zorunlu trafik sigortanızı yanınızda bulundurunuz.",
   "Randevu saatinizden en az 15 dakika önce istasyonda hazır bulununuz.",
+  "Muayene öncesi yetkililerden yardım alabilirsiniz" ,
 ];
 
 // --- Statik takvim/uygunluk verisi (ileride dinamik yapılacak) ---
