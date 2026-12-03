@@ -4,6 +4,7 @@ import Layout from "../Layout";
 import CityInput from "../CityInput";
 import { BLUE, GOLD, GREEN, CREAM, PageBanner, nearestStation, isValidPlate } from "../theme";
 import { getSettings, loadSettings } from "../settings";
+import BilgiPenceresi from "../BilgiPenceresi";
 import { addRandevu } from "../randevular";
 
 const KIRMIZI = "#e04444";
@@ -196,18 +197,8 @@ export default function Randevu() {
                 </div>
               </div>
 
-              {/* Tarihe tıklayınca açılan bilgi penceresi (admin yazıları) */}
-              {pencere && (
-                <div onClick={() => setPencere(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 4000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-                  <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 14, padding: "24px 26px", maxWidth: 440, width: "100%", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
-                    <h3 style={{ color: BLUE, fontSize: 18, fontWeight: 800, margin: "0 0 14px" }}>Bilgilendirme</h3>
-                    {[st.yazi1, st.yazi2, st.yazi3, st.yazi4].filter(Boolean).map((y, i, arr) => (
-                      <p key={i} style={{ margin: i < arr.length - 1 ? "0 0 12px" : 0, fontSize: 14.5, lineHeight: 1.6, color: "#33465a" }}>{y}</p>
-                    ))}
-                    <button type="button" onClick={() => setPencere(false)} style={{ marginTop: 18, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "12px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>Tamam</button>
-                  </div>
-                </div>
-              )}
+              {/* Tarihe tıklayınca açılan bilgi penceresi (ayrı bileşen: BilgiPenceresi.js) */}
+              <BilgiPenceresi acik={pencere} yazilar={[st.yazi1, st.yazi2, st.yazi3, st.yazi4]} onKapat={() => setPencere(false)} />
 
               {/* Saatler */}
               <label style={{ ...lbl, marginTop: 16 }}>Saat {gun ? `(${gun} ${AY_ADI})` : ""}</label>
