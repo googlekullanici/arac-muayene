@@ -11,7 +11,8 @@ export default function Admin() {
   const [s, setS] = useState(getSettings());
   const [saved, setSaved] = useState(false);
   const [randevular, setRandevular] = useState([]);
-  useEffect(() => { loadSettings().then(setS); getRandevular().then(setRandevular); }, []);
+  const [yukleniyor, setYukleniyor] = useState(true);
+  useEffect(() => { Promise.all([loadSettings().then(setS), getRandevular().then(setRandevular)]).finally(() => setYukleniyor(false)); }, []);
   const temizle = async () => { if (window.confirm("Tüm randevu kayıtları silinsin mi?")) { await clearRandevular(); setRandevular([]); } };
 
   if (!admin) return <Navigate to="/login" replace />;
@@ -90,7 +91,9 @@ export default function Admin() {
               <button onClick={temizle} style={{ background: "#e04444", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Listeyi Temizle</button>
             )}
           </div>
-          {randevular.length === 0 ? (
+          {yukleniyor ? (
+            <p style={{ color: "#8a97a5", fontSize: 14, margin: 0 }}>Yükleniyor…</p>
+          ) : randevular.length === 0 ? (
             <p style={{ color: "#8a97a5", fontSize: 14, margin: 0 }}>Henüz randevu oluşturulmadı.</p>
           ) : (
             <div style={{ overflowX: "auto" }}>
