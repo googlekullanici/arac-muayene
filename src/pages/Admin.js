@@ -77,6 +77,7 @@ export default function Admin() {
             <label style={lbl}>Randevu Sayfası Yazısı 4</label>
             <textarea style={{ ...inp, minHeight: 70, resize: "vertical" }} value={s.yazi4} onChange={upd("yazi4")} placeholder="Dördüncü bilgi yazısı" />
 
+
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 22 }}>
               <button type="submit" style={{ background: GREEN, color: "#fff", border: "none", borderRadius: 8, padding: "13px 28px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>Kaydet</button>
               {saved && <span style={{ color: GREEN, fontWeight: 700, fontSize: 14 }}>✅ Kaydedildi</span>}
