@@ -5,7 +5,6 @@ import CityInput from "../CityInput";
 import { BLUE, GOLD, GREEN, CREAM, PageBanner, nearestStation, isValidPlate } from "../theme";
 import { getSettings, loadSettings } from "../settings";
 import BilgiPenceresi from "../BilgiPenceresi";
-import { addRandevu } from "../randevular";
 
 const KIRMIZI = "#e04444";
 
@@ -37,9 +36,7 @@ export default function Randevu() {
   const loc = useLocation();
   const pre = loc.state || {};
 
-  const [sent, setSent] = useState(false);
   const [pencere, setPencere] = useState(false);     // "Randevu Oluştur"a basınca açılan pencere
-  const [kaydediliyor, setKaydediliyor] = useState(false);
   const [gun, setGun] = useState(null);
   const [saat, setSaat] = useState(null);
   const [form, setForm] = useState({
@@ -66,7 +63,7 @@ export default function Randevu() {
 
   const saatler = gun ? (MUSAIT_SAAT[gun] || []) : [];
 
-  // "Randevu Oluştur" butonu: doğrula ve bilgi penceresini aç (randevu OLUŞTURMAZ)
+  // "Randevu Oluştur" butonu: doğrula ve bilgi penceresini aç (randevu oluşturma şimdilik yok)
   const tikla = (e) => {
     e.preventDefault();
     if (!form.ad.trim()) { alert("Lütfen ad soyad giriniz."); return; }
@@ -74,24 +71,6 @@ export default function Randevu() {
     if (!form.sehir) { alert("Lütfen şehir seçiniz."); return; }
     if (!gun || !saat) { alert("Lütfen takvimden gün ve saat seçiniz."); return; }
     setPencere(true);
-  };
-
-  // Penceredeki onay: randevuyu asıl burada oluşturur
-  const onayla = async () => {
-    setKaydediliyor(true);
-    await addRandevu({
-      ad: form.ad, tel: form.tel, plaka: form.plaka, ruhsat: form.ruhsat,
-      sehir: form.sehir, tarih: `${gun} ${AY_ADI}`, saat,
-    });
-    setKaydediliyor(false);
-    setPencere(false);
-    setSent(true);
-  };
-
-  const sifirla = () => {
-    setSent(false); setPencere(false); setKaydediliyor(false);
-    setGun(null); setSaat(null);
-    setForm({ ad: "", tel: "", plaka: "", ruhsat: "", sehir: "" });
   };
 
   const inp = { width: "100%", padding: "12px 14px", fontSize: 15, border: "1px solid #cfd6de", borderRadius: 8, boxSizing: "border-box" };
@@ -120,124 +99,105 @@ export default function Randevu() {
 
         {/* Sağ: randevu formu */}
         <div>
-          {sent ? (
-            <div style={{ background: "#eafaf0", border: "1px solid #9fe0b8", borderRadius: 14, padding: "28px 30px" }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: GREEN, marginBottom: 10 }}>✅ Randevunuz Oluşturuldu</div>
-              <p style={{ fontSize: 15, color: "#1d7a46", margin: "0 0 16px" }}>
-                Sayın <strong>{form.ad}</strong>, randevu talebiniz alınmıştır. (Demo)
-              </p>
-              <div style={{ background: "#fff", borderRadius: 10, padding: 18, fontSize: 14.5, color: "#33465a", lineHeight: 1.8 }}>
-                <div><strong>Plaka:</strong> {form.plaka}</div>
-                <div><strong>Şehir:</strong> {form.sehir}</div>
-                {near && <div><strong>İstasyon:</strong> {near.station.name} (~{near.km} km)</div>}
-                <div><strong>Tarih / Saat:</strong> {gun} {AY_ADI} — {saat}</div>
+          <form onSubmit={tikla} style={{ background: "#fff", border: "1px solid #e8edf3", borderRadius: 14, padding: 28, boxShadow: "0 4px 14px rgba(0,0,0,0.04)" }}>
+            <h3 style={{ color: BLUE, fontSize: 20, fontWeight: 800, margin: "0 0 18px" }}>Randevu Bilgileri</h3>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div>
+                <label style={lbl}>Ad Soyad</label>
+                <input style={inp} value={form.ad} onChange={upd("ad")} placeholder="Ad Soyad" />
               </div>
-              <button onClick={sifirla}
-                style={{ marginTop: 18, background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "12px 24px", fontWeight: 700, fontSize: 14.5, cursor: "pointer" }}>
-                Yeni Randevu
-              </button>
+              <div>
+                <label style={lbl}>Telefon</label>
+                <input style={inp} value={form.tel} onChange={upd("tel")} placeholder="" />
+              </div>
+              <div>
+                <label style={lbl}>Plaka No</label>
+                <input style={inp} value={form.plaka} onChange={(e) => setForm({ ...form, plaka: e.target.value.toUpperCase() })} placeholder="34 ABC 123" />
+              </div>
+              <div>
+                <label style={lbl}>Ruhsat Seri / No</label>
+                <input style={inp} value={form.ruhsat} onChange={(e) => setForm({ ...form, ruhsat: e.target.value.toUpperCase() })} placeholder="AA 123456" />
+              </div>
             </div>
-          ) : (
-            <form onSubmit={tikla} style={{ background: "#fff", border: "1px solid #e8edf3", borderRadius: 14, padding: 28, boxShadow: "0 4px 14px rgba(0,0,0,0.04)" }}>
-              <h3 style={{ color: BLUE, fontSize: 20, fontWeight: 800, margin: "0 0 18px" }}>Randevu Bilgileri</h3>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                <div>
-                  <label style={lbl}>Ad Soyad</label>
-                  <input style={inp} value={form.ad} onChange={upd("ad")} placeholder="Ad Soyad" />
-                </div>
-                <div>
-                  <label style={lbl}>Telefon</label>
-                  <input style={inp} value={form.tel} onChange={upd("tel")} placeholder="" />
-                </div>
-                <div>
-                  <label style={lbl}>Plaka No</label>
-                  <input style={inp} value={form.plaka} onChange={(e) => setForm({ ...form, plaka: e.target.value.toUpperCase() })} placeholder="34 ABC 123" />
-                </div>
-                <div>
-                  <label style={lbl}>Ruhsat Seri / No</label>
-                  <input style={inp} value={form.ruhsat} onChange={(e) => setForm({ ...form, ruhsat: e.target.value.toUpperCase() })} placeholder="AA 123456" />
-                </div>
+            <label style={{ ...lbl, marginTop: 16 }}>Şehir (81 il)</label>
+            <CityInput value={form.sehir} onChange={(v) => setForm({ ...form, sehir: v })} placeholder="Şehir yazın (örn. ist...)" style={inp} />
+            {near && (
+              <div style={{ marginTop: 6, fontSize: 13, color: BLUE, fontWeight: 600 }}>
+                📍 En yakın istasyon: {near.station.name} (~{near.km} km)
               </div>
+            )}
 
-              <label style={{ ...lbl, marginTop: 16 }}>Şehir (81 il)</label>
-              <CityInput value={form.sehir} onChange={(v) => setForm({ ...form, sehir: v })} placeholder="Şehir yazın (örn. ist...)" style={inp} />
-              {near && (
-                <div style={{ marginTop: 6, fontSize: 13, color: BLUE, fontWeight: 600 }}>
-                  📍 En yakın istasyon: {near.station.name} (~{near.km} km)
-                </div>
-              )}
-
-              {/* Takvim */}
-              <label style={{ ...lbl, marginTop: 18 }}>Tarih — {AY_ADI} {YIL}</label>
-              <div style={{ border: "1px solid #e8edf3", borderRadius: 10, padding: 12 }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 4 }}>
-                  {GUN_BASLIK.map((g) => (
-                    <div key={g} style={{ textAlign: "center", fontSize: 12, fontWeight: 700, color: "#98a3b0", padding: "2px 0" }}>{g}</div>
-                  ))}
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
-                  {hucreler.map((d, i) => {
-                    if (d === null) return <div key={i} />;
-                    const acik = ACIK_GUNLER.includes(d);
-                    const secili = gun === d;
-                    return (
-                      <button key={i} type="button" disabled={!acik} onClick={() => secGun(d)}
-                        style={{
-                          padding: "9px 0", borderRadius: 8, fontSize: 14, fontWeight: 700,
-                          border: secili ? `2px solid ${BLUE}` : "1px solid #e4e9ef",
-                          background: secili ? BLUE : acik ? "#fff" : "#f4f6f9",
-                          color: secili ? "#fff" : acik ? "#2b3a4d" : "#c2cad4",
-                          cursor: acik ? "pointer" : "not-allowed",
-                        }}>
-                        {d}
-                      </button>
-                    );
-                  })}
-                </div>
+            {/* Takvim */}
+            <label style={{ ...lbl, marginTop: 18 }}>Tarih — {AY_ADI} {YIL}</label>
+            <div style={{ border: "1px solid #e8edf3", borderRadius: 10, padding: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 4 }}>
+                {GUN_BASLIK.map((g) => (
+                  <div key={g} style={{ textAlign: "center", fontSize: 12, fontWeight: 700, color: "#98a3b0", padding: "2px 0" }}>{g}</div>
+                ))}
               </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+                {hucreler.map((d, i) => {
+                  if (d === null) return <div key={i} />;
+                  const acik = ACIK_GUNLER.includes(d);
+                  const secili = gun === d;
+                  return (
+                    <button key={i} type="button" disabled={!acik} onClick={() => secGun(d)}
+                      style={{
+                        padding: "9px 0", borderRadius: 8, fontSize: 14, fontWeight: 700,
+                        border: secili ? `2px solid ${BLUE}` : "1px solid #e4e9ef",
+                        background: secili ? BLUE : acik ? "#fff" : "#f4f6f9",
+                        color: secili ? "#fff" : acik ? "#2b3a4d" : "#c2cad4",
+                        cursor: acik ? "pointer" : "not-allowed",
+                      }}>
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-              {/* Saatler */}
-              <label style={{ ...lbl, marginTop: 16 }}>Saat {gun ? `(${gun} ${AY_ADI})` : ""}</label>
-              {!gun ? (
-                <div style={{ fontSize: 13.5, color: "#98a3b0" }}>Önce takvimden bir gün seçiniz.</div>
-              ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-                  {TUM_SAATLER.map((h) => {
-                    const bos = saatler.includes(h);
-                    const secili = saat === h;
-                    return (
-                      <button key={h} type="button" disabled={!bos} onClick={() => setSaat(h)}
-                        style={{
-                          padding: "10px 0", borderRadius: 8, fontSize: 14, fontWeight: 700,
-                          border: secili ? `2px solid ${GREEN}` : "1px solid #e4e9ef",
-                          background: secili ? GREEN : bos ? "#fff" : "#f4f6f9",
-                          color: secili ? "#fff" : bos ? "#2b3a4d" : "#c2cad4",
-                          cursor: bos ? "pointer" : "not-allowed",
-                          textDecoration: bos ? "none" : "line-through",
-                        }}>
-                        {h}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+            {/* Saatler */}
+            <label style={{ ...lbl, marginTop: 16 }}>Saat {gun ? `(${gun} ${AY_ADI})` : ""}</label>
+            {!gun ? (
+              <div style={{ fontSize: 13.5, color: "#98a3b0" }}>Önce takvimden bir gün seçiniz.</div>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                {TUM_SAATLER.map((h) => {
+                  const bos = saatler.includes(h);
+                  const secili = saat === h;
+                  return (
+                    <button key={h} type="button" disabled={!bos} onClick={() => setSaat(h)}
+                      style={{
+                        padding: "10px 0", borderRadius: 8, fontSize: 14, fontWeight: 700,
+                        border: secili ? `2px solid ${GREEN}` : "1px solid #e4e9ef",
+                        background: secili ? GREEN : bos ? "#fff" : "#f4f6f9",
+                        color: secili ? "#fff" : bos ? "#2b3a4d" : "#c2cad4",
+                        cursor: bos ? "pointer" : "not-allowed",
+                        textDecoration: bos ? "none" : "line-through",
+                      }}>
+                      {h}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-              <button type="submit" style={{ marginTop: 20, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}>
-                Randevu Oluştur
-              </button>
-            </form>
-          )}
+            <button type="submit" style={{ marginTop: 20, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}>
+              Randevu Oluştur
+            </button>
+          </form>
         </div>
       </div>
 
-      {/* "Randevu Oluştur"a basınca ekranın ortasında açılan pencere */}
+      {/* "Randevu Oluştur"a basınca ekranın ortasında açılan pencere (admin yazıları + WhatsApp) */}
       <BilgiPenceresi
         acik={pencere}
         yazilar={[st.yazi1, st.yazi2, st.yazi3, st.yazi4]}
+        whatsapp={st.whatsapp}
+        plaka={form.plaka}
         onKapat={() => setPencere(false)}
-        onOnayla={onayla}
-        kaydediliyor={kaydediliyor}
       />
     </Layout>
   );
