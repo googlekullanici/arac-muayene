@@ -9,7 +9,7 @@ import { addRandevu } from "../randevular";
 
 const KIRMIZI = "#e04444";
 
-// Bilgilendirme yazıları - statik (artık admin panelden gelmiyor)
+// Sol taraftaki bilgilendirme - statik (admin'den gelmiyor)
 const BILGI_YAZILARI = [
   "Ücretsiz randevunuzu online olarak hızlıca oluşturabilirsiniz.",
   "Randevu işlemleri tamamen ücretsizdir; resmi kanallar dışında ödeme yapmayınız.",
@@ -21,11 +21,11 @@ const BILGI_YAZILARI = [
 const YIL = 2026;
 const AY = 11;                 // Aralık (0 = Ocak)
 const AY_ADI = "Aralık";
-const ACIK_GUNLER = [28, 29, 30, 31];   // seçilebilir günler; diğerleri pasif
+const ACIK_GUNLER = [28, 29, 30, 31];
 const TUM_SAATLER = ["09:00", "10:00", "11:00", "13:00", "14:20", "15:00", "16:00", "17:00"];
-const MUSAIT_SAAT = {          // hangi günde hangi saatler boş
-  28: ["14:20"],               // 28'inde sadece 14:20 boş
-  29: TUM_SAATLER,             // 29/30/31 her saat boş
+const MUSAIT_SAAT = {
+  28: ["14:20"],
+  29: TUM_SAATLER,
   30: TUM_SAATLER,
   31: TUM_SAATLER,
 };
@@ -38,9 +38,8 @@ export default function Randevu() {
   const pre = loc.state || {};
 
   const [sent, setSent] = useState(false);
-  const [asama, setAsama] = useState(0); // 0: ilk hal (kırmızı), 1: onay bekliyor (yeşil)
+  const [pencere, setPencere] = useState(false);     // "Randevu Oluştur"a basınca açılan pencere
   const [kaydediliyor, setKaydediliyor] = useState(false);
-  const [pencere, setPencere] = useState(false); // tarihe tıklayınca açılan bilgi penceresi
   const [gun, setGun] = useState(null);
   const [saat, setSaat] = useState(null);
   const [form, setForm] = useState({
@@ -53,44 +52,45 @@ export default function Randevu() {
   const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const near = nearestStation(form.sehir);
-  const kenar = asama === 0 ? KIRMIZI : GREEN;
 
-  // Ayın gün ızgarası
-  const ilkGun = new Date(YIL, AY, 1).getDay();            // 0=Pazar
-  const gunSayisi = new Date(YIL, AY + 1, 0).getDate();     // 31
+  const ilkGun = new Date(YIL, AY, 1).getDay();
+  const gunSayisi = new Date(YIL, AY + 1, 0).getDate();
   const hucreler = [];
   for (let i = 0; i < ilkGun; i++) hucreler.push(null);
   for (let d = 1; d <= gunSayisi; d++) hucreler.push(d);
 
   const secGun = (d) => {
     if (!ACIK_GUNLER.includes(d)) return;
-    setGun(d); setSaat(null); setAsama(0); setPencere(true);
+    setGun(d); setSaat(null);
   };
 
   const saatler = gun ? (MUSAIT_SAAT[gun] || []) : [];
 
-  const tikla = async (e) => {
+  // "Randevu Oluştur" butonu: doğrula ve bilgi penceresini aç (randevu OLUŞTURMAZ)
+  const tikla = (e) => {
     e.preventDefault();
-    if (asama === 0) {
-      if (!form.ad.trim()) { alert("Lütfen ad soyad giriniz."); return; }
-      if (!isValidPlate(form.plaka)) { alert("Lütfen geçerli bir plaka giriniz (örn. 34 ABC 123)."); return; }
-      if (!form.sehir) { alert("Lütfen şehir seçiniz."); return; }
-      if (!gun || !saat) { alert("Lütfen takvimden gün ve saat seçiniz."); return; }
-      setAsama(1);
-      return;
-    }
-    // 2. tıklama: randevuyu oluştur  (--> bu kısmı sen ayarlayacaksın)
+    if (!form.ad.trim()) { alert("Lütfen ad soyad giriniz."); return; }
+    if (!isValidPlate(form.plaka)) { alert("Lütfen geçerli bir plaka giriniz (örn. 34 ABC 123)."); return; }
+    if (!form.sehir) { alert("Lütfen şehir seçiniz."); return; }
+    if (!gun || !saat) { alert("Lütfen takvimden gün ve saat seçiniz."); return; }
+    setPencere(true);
+  };
+
+  // Penceredeki onay: randevuyu asıl burada oluşturur
+  const onayla = async () => {
     setKaydediliyor(true);
     await addRandevu({
       ad: form.ad, tel: form.tel, plaka: form.plaka, ruhsat: form.ruhsat,
       sehir: form.sehir, tarih: `${gun} ${AY_ADI}`, saat,
     });
     setKaydediliyor(false);
+    setPencere(false);
     setSent(true);
   };
 
   const sifirla = () => {
-    setSent(false); setAsama(0); setGun(null); setSaat(null); setKaydediliyor(false);
+    setSent(false); setPencere(false); setKaydediliyor(false);
+    setGun(null); setSaat(null);
     setForm({ ad: "", tel: "", plaka: "", ruhsat: "", sehir: "" });
   };
 
@@ -102,9 +102,9 @@ export default function Randevu() {
       <PageBanner title="Randevu Al" crumb="RANDEVU" />
 
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "40px 20px 20px", display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 36 }} className="tt-ist">
-        {/* Sol: bilgilendirme */}
+        {/* Sol: statik bilgilendirme */}
         <div>
-          <div style={{ background: CREAM, borderRadius: 14, padding: 26, marginBottom: 18, border: `2px solid ${kenar}`, transition: "border-color 0.2s" }}>
+          <div style={{ background: CREAM, borderRadius: 14, padding: 26, marginBottom: 18, border: `2px solid ${KIRMIZI}` }}>
             <h3 style={{ color: BLUE, fontSize: 18, fontWeight: 800, margin: "0 0 14px" }}>Bilgilendirme</h3>
             {BILGI_YAZILARI.map((y, i) => (
               <p key={i} style={{ margin: i < BILGI_YAZILARI.length - 1 ? "0 0 12px" : 0, fontSize: 14.5, lineHeight: 1.6, color: "#33465a" }}>{y}</p>
@@ -197,9 +197,6 @@ export default function Randevu() {
                 </div>
               </div>
 
-              {/* Tarihe tıklayınca açılan bilgi penceresi (ayrı bileşen: BilgiPenceresi.js) */}
-              <BilgiPenceresi acik={pencere} yazilar={[st.yazi1, st.yazi2, st.yazi3, st.yazi4]} onKapat={() => setPencere(false)} />
-
               {/* Saatler */}
               <label style={{ ...lbl, marginTop: 16 }}>Saat {gun ? `(${gun} ${AY_ADI})` : ""}</label>
               {!gun ? (
@@ -210,7 +207,7 @@ export default function Randevu() {
                     const bos = saatler.includes(h);
                     const secili = saat === h;
                     return (
-                      <button key={h} type="button" disabled={!bos} onClick={() => { setSaat(h); setAsama(0); }}
+                      <button key={h} type="button" disabled={!bos} onClick={() => setSaat(h)}
                         style={{
                           padding: "10px 0", borderRadius: 8, fontSize: 14, fontWeight: 700,
                           border: secili ? `2px solid ${GREEN}` : "1px solid #e4e9ef",
@@ -226,24 +223,22 @@ export default function Randevu() {
                 </div>
               )}
 
-              {asama === 1 && (
-                <div style={{ marginTop: 14, fontSize: 13.5, color: GREEN, fontWeight: 700 }}>
-                  Onaylamak için tekrar “Onayla ve Oluştur”a tıklayın.
-                </div>
-              )}
-
-              <button type="submit" disabled={kaydediliyor} style={{ marginTop: 16, width: "100%", background: kaydediliyor ? "#9bb4d1" : asama === 1 ? GREEN : BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: kaydediliyor ? "wait" : "pointer", transition: "background 0.2s" }}>
-                {kaydediliyor ? "Oluşturuluyor..." : asama === 1 ? "Onayla ve Oluştur" : "Randevu Oluştur"}
+              <button type="submit" style={{ marginTop: 20, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 8, padding: "14px", fontWeight: 700, fontSize: 15.5, cursor: "pointer" }}>
+                Randevu Oluştur
               </button>
-              {kaydediliyor && (
-                <div style={{ marginTop: 10, fontSize: 13, color: "#8a97a5", textAlign: "center" }}>
-                  Bu işlem birkaç saniye sürebilir.
-                </div>
-              )}
             </form>
           )}
         </div>
       </div>
+
+      {/* "Randevu Oluştur"a basınca ekranın ortasında açılan pencere */}
+      <BilgiPenceresi
+        acik={pencere}
+        yazilar={[st.yazi1, st.yazi2, st.yazi3, st.yazi4]}
+        onKapat={() => setPencere(false)}
+        onOnayla={onayla}
+        kaydediliyor={kaydediliyor}
+      />
     </Layout>
   );
 }
