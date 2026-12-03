@@ -13,6 +13,17 @@ const DEFAULTS = {
 };
 
 // Senkron (önbellekten) - ilk render için
+// WhatsApp numarasını Türkiye formatına çevirir: 905XXXXXXXXX
+// 0532..., 532..., +90532..., 0090532... hepsi düzelir.
+export function normalizeWhatsapp(raw) {
+  let d = (raw || "").replace(/[^0-9]/g, "");
+  if (d.startsWith("00")) d = d.slice(2);          // 00 uluslararası öneki
+  if (d.startsWith("90") && d.length === 12) return d; // zaten doğru
+  if (d.startsWith("0")) d = d.slice(1);           // baştaki 0'ı at (0532 -> 532)
+  if (!d.startsWith("90") && d.length === 10) d = "90" + d; // 10 hane ise başına 90
+  return d;
+}
+
 export function getSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
   catch { return { ...DEFAULTS }; }
