@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { currentAdmin, logout } from "../auth";
-import { getSettings, loadSettings, saveSettings } from "../settings";
+import { getSettings, loadSettings, saveSettings, normalizeWhatsapp } from "../settings";
 import { getRandevular, clearRandevular } from "../randevular";
 import { BLUE, GOLD, GREEN, Logo } from "../theme";
 
@@ -20,8 +20,8 @@ export default function Admin() {
   const upd = (k) => (e) => { setS({ ...s, [k]: e.target.value }); setSaved(false); };
   const save = async (e) => {
     e.preventDefault();
-    const wa = (s.whatsapp || "").replace(/[^0-9]/g, "");
-    if (wa.length < 10) { alert("WhatsApp numarası ülke koduyla, rakam olarak girilmeli (örn. 905xxxxxxxxx)."); return; }
+    const wa = normalizeWhatsapp(s.whatsapp);
+    if (!/^90\d{10}$/.test(wa)) { alert("WhatsApp numarası geçersiz. Örn: 0532 123 45 67 ya da 5321234567 yazın; otomatik 905321234567 olur."); return; }
     const kayit = await saveSettings({ ...s, whatsapp: wa });
     setS(kayit);
     setSaved(true);
@@ -57,7 +57,7 @@ export default function Admin() {
           <form onSubmit={save}>
             <label style={lbl}>WhatsApp Numarası</label>
             <input style={inp} value={s.whatsapp} onChange={upd("whatsapp")} placeholder="905xxxxxxxxx" />
-            <div style={{ fontSize: 12, color: "#98a3b0", marginBottom: 4 }}>Ülke koduyla, sadece rakam. Örn. 905321234567</div>
+            <div style={{ fontSize: 12, color: "#98a3b0", marginBottom: 4 }}>0 veya 90 ile uğraşma; 05321234567 ya da 5321234567 yazman yeter, kaydederken otomatik 905321234567 olur.</div>
 
             <label style={lbl}>Çağrı Merkezi Telefonu</label>
             <input style={inp} value={s.cagri} onChange={upd("cagri")} placeholder="0850 222 88 88" />
